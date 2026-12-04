@@ -164,7 +164,7 @@ Run the tests with `node --test tests/api.test.mjs`.
 | Setup needed: set API_URL | Edit `docs/config.js` and push |
 | Cannot reach the server | `API_URL` wrong, or `ALLOWED_ORIGIN` does not exactly match the site origin |
 | Server is not configured. Missing… | Add the named secret or variable, then deploy |
-| Invalid Signature on upload | API key and secret do not match the cloud name |
+| Invalid Signature on upload | The stored secret is wrong. Run `powershell -ExecutionPolicy Bypass -File tools\set-cloudinary-secret.ps1`, which checks it before saving |
 | Could not delete | Retry; the record is kept until Cloudinary confirms |
 | Something went wrong on the server | Run `npx wrangler tail` and repeat the action. Check that `schema.sql` was run with `--remote` |
 
