@@ -4,8 +4,8 @@ compatibility_date = "2026-01-01"
 
 # Non-secret settings. Secrets are added with: npx wrangler secret put NAME
 [vars]
-CLOUDINARY_CLOUD_NAME = "your-cloud-name"
-CLOUDINARY_API_KEY = "your-api-key"
+CLOUDINARY_CLOUD_NAME = "lkhhq8og"
+CLOUDINARY_API_KEY = "819816368978679"
 # Origin only: no path, no trailing slash.
 ALLOWED_ORIGIN = "https://phetnadear96-byte.github.io,https://imagecloud-rosy.vercel.app"
 UPLOAD_FOLDER = "photo-cloud"
@@ -14,4 +14,4 @@ MAX_FILE_MB = "10"
 [[d1_databases]]
 binding = "DB"
 database_name = "photo-cloud"
-database_id = "PASTE-DATABASE-ID-HERE"
+database_id = "e9722903-a5dc-4a91-9a46-e443a5b2eb85"
