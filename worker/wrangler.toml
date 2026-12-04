@@ -1,0 +1,17 @@
+name = "photo-cloud-api"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# Non-secret settings. Secrets are added with: npx wrangler secret put NAME
+[vars]
+CLOUDINARY_CLOUD_NAME = "your-cloud-name"
+CLOUDINARY_API_KEY = "your-api-key"
+# Origin only: no path, no trailing slash.
+ALLOWED_ORIGIN = "https://phetnadear96-byte.github.io"
+UPLOAD_FOLDER = "photo-cloud"
+MAX_FILE_MB = "10"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "photo-cloud"
+database_id = "PASTE-DATABASE-ID-HERE"

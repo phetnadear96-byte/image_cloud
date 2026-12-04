@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https: http://localhost:*; connect-src 'self' https: http://localhost:*; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Photo Cloud</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <main id="login" class="login" hidden>
+    <form id="login-form" class="card">
+      <img src="favicon.svg" alt="" width="56" height="56">
+      <h1>Photo Cloud</h1>
+      <p class="muted">Sign in to your private library.</p>
+      <label>Password
+        <input id="password" type="password" autocomplete="current-password" required>
+      </label>
+      <p id="login-error" class="error" role="alert"></p>
+      <button class="btn primary" type="submit">Sign in</button>
+    </form>
+  </main>
+
+  <div id="app" class="app" hidden>
+    <aside id="sidebar" class="sidebar">
+      <div class="brand"><img src="favicon.svg" alt="" width="32" height="32"><span>Photo Cloud</span></div>
+      <nav aria-label="Main">
+        <a href="#/photos" data-icon="image">Photos</a>
+        <a href="#/favorites" data-icon="heart">Favorites</a>
+        <a href="#/dashboard" data-icon="chart">Storage</a>
+      </nav>
+      <div class="nav-title"><span>Albums &amp; folders</span><button id="new-album" class="icon-btn" data-icon="plus" title="New album or folder" aria-label="New album or folder"></button></div>
+      <nav id="album-nav" aria-label="Albums"></nav>
+      <button id="logout" class="btn ghost" data-icon="logout">Sign out</button>
+    </aside>
+    <div id="scrim" class="scrim"></div>
+
+    <div class="content">
+      <header class="topbar">
+        <button id="menu" class="icon-btn menu-btn" data-icon="menu" aria-label="Open menu"></button>
+        <input id="search" type="search" placeholder="Search by name or tag" aria-label="Search photos">
+        <button id="theme" class="icon-btn" data-icon="moon" aria-label="Toggle light or dark mode" title="Light / dark"></button>
+        <button id="upload-btn" class="btn primary" data-icon="upload"><span class="label">Upload</span></button>
+        <input id="file-input" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+      </header>
+
+      <div id="selection-bar" class="selection-bar" hidden>
+        <button class="icon-btn" data-action="clear" data-icon="close" aria-label="Clear selection"></button>
+        <strong id="selection-count"></strong>
+        <span class="spacer"></span>
+        <button class="btn ghost" data-action="all" data-icon="check">All</button>
+        <button class="btn ghost" data-action="download" data-icon="download">Download</button>
+        <button class="btn ghost" data-action="favorite" data-icon="heart">Favorite</button>
+        <button class="btn ghost" data-action="move" data-icon="folder">Move</button>
+        <button class="btn ghost danger" data-action="delete" data-icon="trash">Delete</button>
+      </div>
+
+      <section class="page">
+        <div class="page-head">
+          <div><h2 id="view-title">Photos</h2><p id="view-subtitle" class="muted"></p></div>
+          <div class="toolbar" id="toolbar">
+            <span id="album-actions">
+              <button id="rename-album" class="btn ghost" data-icon="edit">Rename / move</button>
+              <button id="delete-album" class="btn ghost danger" data-icon="trash">Delete album</button>
+            </span>
+            <select id="sort" aria-label="Sort photos">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="name">Filename A–Z</option>
+            </select>
+            <button id="download-all" class="btn" data-icon="download">Download all</button>
+          </div>
+        </div>
+        <div id="dashboard" hidden></div>
+        <div id="grid" class="grid"></div>
+        <div id="sentinel"></div>
+        <div id="empty" class="empty" hidden></div>
+        <div id="loading" class="empty" hidden><div class="spinner"></div><p>Loading your library…</p></div>
+      </section>
+    </div>
+  </div>
+
+  <div id="drop-overlay" class="drop-overlay" hidden><div>Drop photos to upload</div></div>
+
+  <div id="viewer" class="viewer" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <div class="viewer-bar">
+      <button class="icon-btn" data-v="close" data-icon="close" aria-label="Close"></button>
+      <span id="viewer-name" class="viewer-name"></span>
+      <button class="icon-btn" data-v="zoom-out" data-icon="zoomOut" aria-label="Zoom out"></button>
+      <button class="icon-btn" data-v="zoom-in" data-icon="zoomIn" aria-label="Zoom in"></button>
+      <button class="icon-btn" data-v="favorite" data-icon="heart" aria-label="Favorite"></button>
+      <button class="icon-btn" data-v="info" data-icon="info" aria-label="Details"></button>
+      <button class="icon-btn" data-v="download" data-icon="download" aria-label="Download original"></button>
+      <button class="icon-btn" data-v="delete" data-icon="trash" aria-label="Delete"></button>
+    </div>
+    <div class="viewer-body">
+      <div id="stage" class="stage">
+        <div class="spinner"></div>
+        <img id="viewer-img" alt="" draggable="false">
+        <p id="viewer-error" class="error" hidden>This image could not be loaded.</p>
+        <button class="nav prev" data-v="prev" data-icon="left" aria-label="Previous photo"></button>
+        <button class="nav next" data-v="next" data-icon="right" aria-label="Next photo"></button>
+      </div>
+      <aside id="info" class="info" hidden>
+        <h3>Details</h3>
+        <dl id="info-list"></dl>
+        <form id="info-form">
+          <label>Filename <input name="filename" required maxlength="200"></label>
+          <label>Description <textarea name="description" rows="3" maxlength="2000"></textarea></label>
+          <label>Tags (comma separated) <input name="tags"></label>
+          <label>Album <select name="albumId"></select></label>
+          <button class="btn primary" type="submit">Save changes</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+
+  <dialog id="dialog" class="card">
+    <form id="dialog-form" method="dialog">
+      <h3 id="dialog-title"></h3>
+      <p id="dialog-message" class="muted"></p>
+      <div id="dialog-fields"></div>
+      <div class="dialog-actions">
+        <button class="btn ghost" value="cancel" formnovalidate>Cancel</button>
+        <button id="dialog-ok" class="btn primary" value="ok">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <section id="transfers" class="transfers card" hidden aria-live="polite">
+    <header><strong id="transfers-title"></strong><button id="transfers-close" class="icon-btn" data-icon="close" aria-label="Close"></button></header>
+    <ul id="transfers-list"></ul>
+  </section>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
