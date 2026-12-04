@@ -140,6 +140,23 @@ test("login is rate limited per address and CORS is restricted", async () => {
   assert.equal((await call("/api/library", { headers: { Origin: "https://evil.test" } })).headers.get("Access-Control-Allow-Origin"), null);
 });
 
+test("health check reports status without signing in or leaking details", async () => {
+  const ok = await call("/health", { auth: null });
+  assert.deepEqual([ok.status, ok.data], [200, { status: "ok", configured: true, database: true }]);
+  const old = env.ADMIN_PASSWORD;
+  env.ADMIN_PASSWORD = "short";
+  const bad = await call("/health", { auth: null });
+  env.ADMIN_PASSWORD = old;
+  assert.deepEqual([bad.status, bad.data], [503, { status: "error", configured: false, database: true }]);
+});
+
+test("OPTIONS preflight is answered for the allowed site", async () => {
+  const res = await call("/api/library", { method: "OPTIONS", auth: null });
+  assert.equal(res.status, 204);
+  assert.equal(res.headers.get("Access-Control-Allow-Origin"), ORIGIN);
+  assert.match(res.headers.get("Access-Control-Allow-Headers"), /Authorization/);
+});
+
 test("changing the password signs out existing sessions", async () => {
   const old = env.ADMIN_PASSWORD;
   env.ADMIN_PASSWORD = "a brand new password";

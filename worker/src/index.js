@@ -383,11 +383,28 @@ async function media(url, env, id, variant) {
   return new Response(upstream.body, { headers });
 }
 
+// Public status check. Reports only true/false, never names or values.
+async function health(env) {
+  let configured = true;
+  try { checkConfig(env); } catch { configured = false; }
+  let database = false;
+  try {
+    const row = await env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM sqlite_master WHERE type = 'table' AND name IN ('albums', 'photos', 'login_attempts')"
+    ).first();
+    database = row.n === 3;
+  } catch { /* reported as false */ }
+  const ok = configured && database;
+  return json({ status: ok ? "ok" : "error", configured, database }, ok ? 200 : 503);
+}
+
 async function route(request, env) {
   const url = new URL(request.url);
   const { pathname } = url;
   const method = request.method;
   let match;
+
+  if (method === "GET" && pathname === "/health") return health(env);
 
   checkConfig(env);
 
