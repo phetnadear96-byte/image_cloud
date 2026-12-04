@@ -7,7 +7,7 @@ compatibility_date = "2026-01-01"
 CLOUDINARY_CLOUD_NAME = "your-cloud-name"
 CLOUDINARY_API_KEY = "your-api-key"
 # Origin only: no path, no trailing slash.
-ALLOWED_ORIGIN = "https://phetnadear96-byte.github.io"
+ALLOWED_ORIGIN = "https://phetnadear96-byte.github.io,https://imagecloud-rosy.vercel.app"
 UPLOAD_FOLDER = "photo-cloud"
 MAX_FILE_MB = "10"
 
